@@ -1,0 +1,167 @@
+/* ===== Reach Plus Media — منسّق المستندات ===== */
+
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:400;font-style:normal;font-display:swap;
+  src:url("../assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");}
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-style:normal;font-display:swap;
+  src:url("../assets/fonts/ibm-plex-sans-latin-400.woff2") format("woff2");}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:500;font-style:normal;font-display:swap;
+  src:url("../assets/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2");}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;font-style:normal;font-display:swap;
+  src:url("../assets/fonts/ibm-plex-sans-latin-500.woff2") format("woff2");}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:600;font-style:normal;font-display:swap;
+  src:url("../assets/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;font-style:normal;font-display:swap;
+  src:url("../assets/fonts/ibm-plex-sans-latin-600.woff2") format("woff2");}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:700;font-style:normal;font-display:swap;
+  src:url("../assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2") format("woff2");}
+@font-face{font-family:"IBM Plex Sans";font-weight:700;font-style:normal;font-display:swap;
+  src:url("../assets/fonts/ibm-plex-sans-latin-700.woff2") format("woff2");}
+
+:root{
+  --red:#CD2520;
+  --red-dark:#A81D19;
+  --ink:#373737;
+  --ink-soft:#6b6b6b;
+  --line:#e4e4e4;
+  --paper:#ffffff;
+  --canvas:#f2f2f2;
+  --band:#F2F2F2;
+  --radius:10px;
+  --font:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --bar-h:72px;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:var(--font);color:var(--ink);background:#fff;
+  display:flex;flex-direction:column;min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font-family:inherit;color:inherit}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  display:flex;align-items:center;gap:20px;
+  padding:14px 28px;border-bottom:1px solid var(--line);background:#fff;
+}
+.brand-logo{height:46px;width:auto;display:block}
+.topbar-title{display:flex;flex-direction:column;gap:2px;
+  padding-inline-start:20px;border-inline-start:2px solid var(--red)}
+.topbar-title strong{font-size:17px;font-weight:600}
+.topbar-title span{font-size:13px;color:var(--ink-soft)}
+
+/* ---------- Layout ---------- */
+.layout{
+  flex:1;min-height:0;display:grid;
+  grid-template-columns:minmax(320px,2fr) 3fr;
+  gap:0;
+}
+.panel{display:flex;flex-direction:column;min-height:0;min-width:0}
+.editor-panel{padding:18px 24px 18px;border-inline-end:1px solid var(--line)}
+.preview-panel{background:var(--canvas)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.preview-panel .panel-head{padding:14px 24px 0;margin-bottom:6px}
+.panel-head h2{margin:0;font-size:15px;font-weight:600}
+.panel-head small{font-weight:400;color:var(--ink-soft);margin-inline-start:6px}
+
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tool{
+  border:1px solid var(--line);background:#fff;border-radius:7px;
+  padding:5px 11px;font-size:13px;cursor:pointer;transition:border-color .15s,color .15s,background .15s;
+}
+.tool:hover{border-color:var(--red);color:var(--red)}
+.tool:active{background:#fdf1f0}
+
+#source{
+  flex:1;min-height:260px;width:100%;resize:none;
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;font-size:15px;line-height:1.75;background:#fff;
+  unicode-bidi:plaintext;
+}
+#source:focus,.filename input:focus,.dir-pick select:focus{outline:2px solid rgba(205,37,32,.35);outline-offset:1px;border-color:var(--red)}
+#source::placeholder{color:#9a9a9a}
+
+.help{margin-top:12px;font-size:13px;color:var(--ink-soft)}
+.help summary{cursor:pointer;color:var(--ink);font-weight:500}
+.help ul{margin:8px 0 0;padding-inline-start:20px;line-height:1.9}
+.help code{background:#f5f5f5;border-radius:4px;padding:1px 6px;direction:ltr;unicode-bidi:isolate;color:var(--red);font-size:12.5px}
+
+.dir-pick{font-size:13px;color:var(--ink-soft);display:flex;align-items:center;gap:8px}
+.dir-pick select{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 8px;font-size:13px}
+
+/* ---------- Stage / pages ---------- */
+.stage{flex:1;min-height:0;overflow:auto;padding:14px 24px 28px}
+#box{margin-inline:auto;direction:ltr}
+#pages{transform-origin:top left;width:794px;direction:ltr}
+
+.page{
+  position:relative;width:794px;height:1123px;background:#fff url("../assets/letterhead.jpg") center/100% 100% no-repeat;
+  box-shadow:0 1px 3px rgba(0,0,0,.12),0 8px 24px rgba(0,0,0,.08);
+  margin:0 auto 22px;overflow:hidden;
+}
+.page-body{
+  position:absolute;left:72px;right:72px;top:168px;bottom:138px;overflow:hidden;
+  font-family:var(--font);font-size:14.667px; /* 11pt */
+  color:var(--ink);line-height:1.3;
+}
+.page-body p{margin:0;min-height:1.3em;white-space:pre-wrap;overflow-wrap:anywhere}
+.page-body .b-title{
+  text-align:center;color:var(--red);font-weight:700;font-size:21.333px; /* 16pt */
+  margin-bottom:10.667px; line-height:1.08;
+}
+.page-body .b-section{background:var(--band);color:var(--red)}
+.page-body b{font-weight:700}
+
+/* ---------- Export bar ---------- */
+.exportbar{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:14px 28px;border-top:1px solid var(--line);background:#fff;
+  position:sticky;bottom:0;z-index:5;
+}
+.filename{display:flex;align-items:center;gap:10px;flex:1;min-width:240px;max-width:520px;font-size:13px;color:var(--ink-soft)}
+.filename span{white-space:nowrap}
+.filename input{
+  flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px;background:#fff;color:var(--ink);
+}
+.btn{
+  border:0;border-radius:8px;padding:11px 22px;font-size:15px;font-weight:600;cursor:pointer;
+  transition:background .15s,transform .05s,opacity .15s;
+}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55;cursor:progress}
+.btn-word{background:var(--ink);color:#fff}
+.btn-word:hover:not(:disabled){background:#222}
+.btn-pdf{background:var(--red);color:#fff}
+.btn-pdf:hover:not(:disabled){background:var(--red-dark)}
+.link-btn{border:0;background:none;color:var(--ink-soft);font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}
+.link-btn:hover{color:var(--red)}
+.status{font-size:13px;color:var(--ink-soft)}
+.status.error{color:var(--red)}
+
+/* ---------- Offscreen measure / capture ---------- */
+#measure{position:fixed;left:0;top:0;width:794px;opacity:0;z-index:-1;pointer-events:none;direction:ltr}
+#measure .page{margin:0;box-shadow:none}
+
+/* ---------- Responsive ---------- */
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .editor-panel{border-inline-end:0;border-bottom:1px solid var(--line)}
+  #source{min-height:240px}
+  .stage{padding:12px 10px 24px}
+  .topbar{padding:12px 16px}
+  .topbar-title span{display:none}
+  .exportbar{padding:12px 16px}
+  .btn{flex:1}
+}
+
+/* ---------- Print (PDF نصي من المتصفح) ---------- */
+@media print{
+  @page{size:A4;margin:0}
+  body{display:block;background:#fff}
+  .topbar,.layout>.editor-panel,.exportbar,.panel-head,#measure{display:none!important}
+  .layout,.preview-panel,.stage{display:block;background:#fff;padding:0;overflow:visible}
+  #box{width:auto!important;height:auto!important}
+  #pages{transform:none!important;height:auto!important}
+  .page{box-shadow:none;margin:0;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
