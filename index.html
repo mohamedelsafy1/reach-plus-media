@@ -38,6 +38,24 @@
 اكتب === في سطر لوحده لبداية صفحة جديدة.
 **كلمة** بين نجمتين تطلع غامقة."></textarea>
 
+    <details class="options" id="options">
+      <summary>خيارات إضافية</summary>
+      <div class="opt-list">
+        <div class="opt">
+          <button type="button" class="tool" id="btn-auto">تنسيق تلقائي للعناوين</button>
+          <span>يحوّل العناوين القصيرة لعناوين أقسام (شريط رمادي) ويحط العنوان الرئيسي. تقدر تراجع بـ Ctrl+Z.</span>
+        </div>
+        <label class="opt check">
+          <input type="checkbox" id="opt-paste" checked>
+          <span>الحفاظ على التنسيق عند اللصق من Word أو Google Docs <small>(غامق، عناوين، قوائم) — للصق نص عادي استخدم Ctrl+Shift+V</small></span>
+        </label>
+        <div class="opt">
+          <button type="button" class="tool" id="btn-print" title="يفتح نافذة الطباعة — اختر «حفظ كـ PDF»">PDF بنص قابل للتحديد</button>
+          <span>يفتح نافذة الطباعة؛ اختر «حفظ كـ PDF». النص هنا بيتنسخ ويتبحث فيه، عكس زر «تحميل PDF» المباشر (صور عالية الجودة).</span>
+        </div>
+      </div>
+    </details>
+
     <details class="help">
       <summary>إزاي أنسّق؟</summary>
       <ul>
@@ -73,7 +91,6 @@
   </label>
   <button type="button" class="btn btn-word" id="btn-docx">تحميل Word</button>
   <button type="button" class="btn btn-pdf" id="btn-pdf">تحميل PDF</button>
-  <button type="button" class="link-btn" id="btn-print" title="يفتح نافذة الطباعة — اختر «حفظ كـ PDF» للحصول على نص قابل للتحديد والنسخ">PDF نصي (طباعة)</button>
   <span class="status" id="status" role="status" aria-live="polite"></span>
 </footer>
 
@@ -84,6 +101,7 @@
 <script src="vendor/html2canvas.min.js"></script>
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="js/parser.js"></script>
+<script src="js/smart.js"></script>
 <script src="js/layout.js"></script>
 <script src="js/export-docx.js"></script>
 <script src="js/export-pdf.js"></script>

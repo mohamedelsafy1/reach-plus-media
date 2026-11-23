@@ -139,6 +139,46 @@
     window.print();
   });
 
+  /* ---------- خيارات إضافية ---------- */
+  const optPaste = $('opt-paste');
+  try { const v = localStorage.getItem('rpm-opt-paste'); if (v !== null) optPaste.checked = v === '1'; } catch (e) { /* ignore */ }
+  optPaste.addEventListener('change', () => { try { localStorage.setItem('rpm-opt-paste', optPaste.checked ? '1' : '0'); } catch (e) { /* ignore */ } });
+
+  function replaceAll(text) {
+    src.focus();
+    src.select();
+    if (!document.execCommand || !document.execCommand('insertText', false, text)) src.value = text;
+    src.setSelectionRange(0, 0);
+    src.scrollTop = 0;
+    schedule();
+  }
+
+  $('btn-auto').addEventListener('click', () => {
+    if (!hasContent()) { setStatus('اكتب أو الصق نصاً أولاً.', true); src.focus(); return; }
+    const res = RPM.autoFormat(src.value);
+    if (!res.changed) { setStatus('مفيش عناوين جديدة لتحويلها.'); setTimeout(() => setStatus(''), 3000); return; }
+    replaceAll(res.text);
+    setStatus('تم تحويل ' + res.changed + (res.changed === 1 ? ' سطر' : ' أسطر') + ' — راجع المعاينة (Ctrl+Z للتراجع).');
+    setTimeout(() => setStatus(''), 6000);
+  });
+
+  src.addEventListener('paste', e => {
+    if (!optPaste.checked) return;
+    const cd = e.clipboardData;
+    const html = cd && cd.getData('text/html');
+    if (!html) return; // نص عادي: اللصق الطبيعي
+    let md;
+    try { md = RPM.htmlToMarkup(html); } catch (err) { console.error(err); return; }
+    if (!md.trim()) return;
+    e.preventDefault();
+    document.execCommand && document.execCommand('insertText', false, md) || (function () {
+      const a = src.selectionStart, b = src.selectionEnd;
+      src.value = src.value.slice(0, a) + md + src.value.slice(b);
+      src.setSelectionRange(a + md.length, a + md.length);
+    })();
+    schedule();
+  });
+
   /* ---------- أحداث ---------- */
   src.addEventListener('input', schedule);
   dirEl.addEventListener('change', render);

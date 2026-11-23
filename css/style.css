@@ -82,6 +82,14 @@ button,input,select,textarea{font-family:inherit;color:inherit}
 #source:focus,.filename input:focus,.dir-pick select:focus{outline:2px solid rgba(205,37,32,.35);outline-offset:1px;border-color:var(--red)}
 #source::placeholder{color:#9a9a9a}
 
+.options{margin-top:12px;font-size:13px;color:var(--ink-soft);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;background:#fafafa}
+.options summary{cursor:pointer;color:var(--ink);font-weight:500}
+.opt-list{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.opt{display:flex;align-items:flex-start;gap:12px;line-height:1.7}
+.opt .tool{flex:none;white-space:nowrap}
+.opt.check{cursor:pointer;align-items:flex-start}
+.opt.check input{margin-top:5px;accent-color:var(--red);flex:none}
+.opt small{color:#8a8a8a}
 .help{margin-top:12px;font-size:13px;color:var(--ink-soft)}
 .help summary{cursor:pointer;color:var(--ink);font-weight:500}
 .help ul{margin:8px 0 0;padding-inline-start:20px;line-height:1.9}
