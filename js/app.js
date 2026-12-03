@@ -82,12 +82,19 @@
     replaceRange(b, b, ins, b + ins.length, b + ins.length);
   }
 
-  document.querySelectorAll('.tool').forEach(btn => {
+  function insertTable() {
+    const [, b] = lineRange();
+    const tpl = '\nالمؤشر | الشهر الأول | الشهر الثاني\nقيمة | 0 | 0\nقيمة | 0 | 0\n';
+    replaceRange(b, b, tpl, b + 1, b + tpl.length - 1);
+  }
+
+  document.querySelectorAll('.tool[data-mark]').forEach(btn => {
     btn.addEventListener('mousedown', e => e.preventDefault()); // لا تفقد التحديد
     btn.addEventListener('click', () => {
       const k = btn.dataset.mark;
       if (k === 'bold') toggleBold();
       else if (k === 'pagebreak') pageBreak();
+      else if (k === 'table') insertTable();
       else markLines(k);
     });
   });

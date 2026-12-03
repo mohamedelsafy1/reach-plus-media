@@ -30,6 +30,33 @@
     return p;
   }
 
+  function fillCell(cell, runs) {
+    runs.forEach(r => {
+      if (r.bold) { const b = document.createElement('b'); b.textContent = r.text; cell.appendChild(b); }
+      else cell.appendChild(document.createTextNode(r.text));
+    });
+    if (!runs.length) cell.appendChild(document.createElement('br'));
+  }
+  function makeRow(cells, header) {
+    const tr = document.createElement('tr');
+    cells.forEach(runs => {
+      const c = document.createElement(header ? 'th' : 'td');
+      fillCell(c, runs);
+      tr.appendChild(c);
+    });
+    return tr;
+  }
+  function makeTable(block) {
+    const t = document.createElement('table');
+    t.className = 'b-table';
+    t.dir = block.dir || 'rtl';
+    const thead = document.createElement('thead');
+    thead.appendChild(makeRow(block.rows[0], true));
+    t.appendChild(thead);
+    t.appendChild(document.createElement('tbody'));
+    return t;
+  }
+
   const overflows = body => body.scrollHeight > BODY_H + 0.5;
 
   // يقسّم runs إلى كلمات مع الحفاظ على الغامق
@@ -62,8 +89,50 @@
     }
     newPage();
 
+    // عنوان قسم (وأسطر فاضية بعده) لا يُترك لوحده آخر الصفحة: ينتقل مع المحتوى التالي
+    function newPageKeep() {
+      const prev = cur;
+      newPage();
+      const els = Array.from(prev.body.children);
+      const tail = [];
+      let k = els.length;
+      while (k > 0 && tail.length < 3 && els[k - 1].classList.contains('b-blank')) tail.unshift(els[--k]);
+      if (k > 0 && (els[k - 1].classList.contains('b-section') || els[k - 1].classList.contains('b-title')) && k - 1 > 0) {
+        tail.unshift(els[k - 1]);
+        tail.forEach(el => { prev.body.removeChild(el); cur.body.appendChild(el); });
+      }
+    }
+
+    function addTable(block) {
+      let table = makeTable(block);
+      cur.body.appendChild(table);
+      if (overflows(cur.body) && cur.body.children.length > 1) {
+        cur.body.removeChild(table); newPageKeep();
+        table = makeTable(block); cur.body.appendChild(table);
+      }
+      let count = 0;
+      block.rows.slice(1).forEach(cells => {
+        const tr = makeRow(cells, false);
+        table.tBodies[0].appendChild(tr);
+        if (overflows(cur.body)) {
+          table.tBodies[0].removeChild(tr);
+          if (count === 0 && cur.body.children.length > 1) {
+            cur.body.removeChild(table); newPageKeep();
+            table = makeTable(block); cur.body.appendChild(table);
+          } else if (count > 0) {
+            newPage();
+            table = makeTable(block); cur.body.appendChild(table);
+            count = 0;
+          }
+          table.tBodies[0].appendChild(tr);
+        }
+        count++;
+      });
+    }
+
     blocks.forEach(block => {
       if (block.type === 'pagebreak') { newPage(); return; }
+      if (block.type === 'table') { addTable(block); return; }
 
       let pending = block;
       let words = null;
@@ -107,7 +176,7 @@
           newPage();
         } else if (cur.body.children.length > 0) {
           // انقل الكتلة كلها لصفحة جديدة
-          newPage();
+          newPageKeep();
         } else {
           // صفحة فاضية ولسه مش داخل: ضعها كما هي لتجنب حلقة لانهائية
           cur.body.appendChild(el);

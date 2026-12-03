@@ -5,7 +5,7 @@
   const FONT_LAT = 'IBM Plex Sans';
 
   // يفصل النص إلى مقاطع لاتينية/أرقام ومقاطع عربية، حتى يتحدد اتجاه كل مقطع صح داخل Word
-  const LATIN_SEQ = /([A-Za-z0-9À-ɏ]+(?:[ \t.,:/@_\-+%&#]*[A-Za-z0-9À-ɏ]+)*)/g;
+  const LATIN_SEQ = /(\u200E?[+\-\u2212]?[A-Za-z0-9À-ɏ]+(?:[ \t.,:/@_\-+%&#]*[A-Za-z0-9À-ɏ]+)*)/g;
   function segments(text) {
     const out = [];
     let last = 0, m;
@@ -45,12 +45,62 @@
     return runs;
   }
 
-  function toParagraph(D, block) {
+  function toTable(D, block) {
+    const rtl = block.dir !== 'ltr';
+    const TOTAL = 9746; // عرض الصفحة 11906 - الهوامش 2160
+    const n = block.cols;
+    const base = Math.floor(TOTAL / n);
+    const widths = Array.from({ length: n }, (_, i) => (i === n - 1 ? TOTAL - base * (n - 1) : base));
+    const line = { style: D.BorderStyle.SINGLE, size: 4, color: 'D9D9D9' };
+
+    const rows = block.rows.map((cells, ri) => {
+      const header = ri === 0;
+      return new D.TableRow({
+        tableHeader: header,
+        cantSplit: true,
+        children: cells.map((runs, ci) => {
+          const style = header
+            ? { bold: true, color: 'FFFFFF', size: 20 }
+            : { bold: false, color: COLORS.ink, size: 20 };
+          const para = new D.Paragraph({
+            bidirectional: rtl,
+            alignment: (header || ci > 0) ? D.AlignmentType.CENTER : undefined,
+            spacing: { after: 0, line: 312, lineRule: D.LineRuleType.AUTO },
+            children: makeRuns(D, { runs: runs.length ? runs : [{ text: '', bold: false }] }, style),
+          });
+          const fill = header ? COLORS.red : (ri % 2 === 0 ? 'F7F7F7' : 'FFFFFF');
+          return new D.TableCell({
+            width: { size: widths[ci], type: D.WidthType.DXA },
+            verticalAlign: D.VerticalAlign.CENTER,
+            shading: { type: D.ShadingType.CLEAR, color: 'auto', fill },
+            children: [para],
+          });
+        }),
+      });
+    });
+
+    return new D.Table({
+      width: { size: TOTAL, type: D.WidthType.DXA },
+      columnWidths: widths,
+      layout: D.TableLayoutType.FIXED,
+      visuallyRightToLeft: rtl,
+      margins: { top: 60, bottom: 60, left: 100, right: 100 },
+      borders: { top: line, bottom: line, left: line, right: line, insideHorizontal: line, insideVertical: line },
+      rows,
+    });
+  }
+
+  function toParagraph(D, block, prev) {
+    if (block.type === 'table') return toTable(D, block);
     const rtl = block.dir !== 'ltr';
     if (block.type === 'pagebreak') {
       return new D.Paragraph({ children: [new D.PageBreak()] });
     }
+    const keepNext = block.type === 'title' || block.type === 'section' ||
+      (block.type === 'blank' && prev && (prev.type === 'section' || prev.type === 'title' || (prev.type === 'blank' && prev.keep)));
+    block.keep = keepNext;
     const base = {
+      keepNext,
       bidirectional: rtl,
       spacing: { after: 0, line: 312, lineRule: D.LineRuleType.AUTO },
     };
@@ -62,6 +112,7 @@
     }
     if (block.type === 'title') {
       return new D.Paragraph({
+        keepNext: true,
         bidirectional: rtl,
         alignment: D.AlignmentType.CENTER,
         spacing: { after: 160, line: 259, lineRule: D.LineRuleType.AUTO },
@@ -123,7 +174,11 @@
           },
         },
         headers: { default: header },
-        children: blocks.map(b => toParagraph(D, b)),
+        children: (function () {
+          const kids = blocks.map((b, i) => toParagraph(D, b, blocks[i - 1]));
+          if (blocks.length && blocks[blocks.length - 1].type === 'table') kids.push(new D.Paragraph({}));
+          return kids;
+        })(),
       }],
     });
 

@@ -11,7 +11,7 @@
   function looksLikeHeading(t) {
     return t.length > 0 && t.length <= MAX_LEN &&
       !END_PUNCT.test(t) && !LIST_START.test(t) &&
-      !/^#{1,2}\s/.test(t) && !/^={3,}$/.test(t) && !t.includes('**');
+      !/^#{1,2}\s/.test(t) && !/^={3,}$/.test(t) && !t.includes('**') && !t.includes('|');
   }
 
   function autoFormat(text) {
@@ -32,6 +32,13 @@
     for (let i = 0; i < lines.length; i++) {
       if (i === firstIdx) continue;
       const t = lines[i].trim();
+
+      // عنوان مرقّم لوحده بين سطرين فاضيين: "1. مقارنة الأداء"
+      if (/^\d+[.)]\s+\S/.test(t) && t.length <= MAX_LEN && !END_PUNCT.test(t) && !t.includes('|') &&
+          (i === 0 || lines[i - 1].trim() === '') && (i + 1 >= lines.length || lines[i + 1].trim() === '')) {
+        out[i] = '## ' + t; changed++;
+        continue;
+      }
       if (!looksLikeHeading(t)) continue;
 
       const prev = i === 0 ? '' : lines[i - 1].trim();
@@ -39,7 +46,14 @@
       if (!prevOk) continue;
 
       const next = i + 1 < lines.length ? lines[i + 1].trim() : '';
-      if (next === '' || /^={3,}$/.test(next)) continue;      // لازم يتبعه محتوى
+      if (next === '' || /^={3,}$/.test(next)) {
+        // عنوان يتبعه سطر فاضي ثم جدول (زي اسم المنصة فوق جدولها)
+        let k = i + 1;
+        while (k < lines.length && lines[k].trim() === '') k++;
+        if (!(k < lines.length && lines[k].includes('|') && lines[k].split('|').length >= 2 && next === '')) continue;
+        out[i] = '## ' + t; changed++;
+        continue;
+      }
       if (looksLikeHeading(next) && next.length <= t.length + 8) continue; // سطرين قصار ورا بعض = قائمة مش عناوين
 
       out[i] = '## ' + t;
@@ -49,6 +63,7 @@
   }
 
   /* ---------- لصق مع الحفاظ على التنسيق ---------- */
+  const CELLISH = new Set(['TD', 'TH']);
   const BLOCK = new Set(['P', 'DIV', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'LI', 'TR', 'UL', 'OL', 'TABLE', 'BLOCKQUOTE', 'SECTION', 'ARTICLE', 'PRE']);
 
   function isBold(el, inherited) {
@@ -69,6 +84,7 @@
     let cur = [];            // runs {text,bold}
     let prefix = '';
     let listStack = [];
+    let inCell = 0;
 
     function flush(force) {
       // دمج runs متتالية بنفس الحالة
@@ -92,7 +108,8 @@
 
     function walk(node, bold, inHeading) {
       if (node.nodeType === 3) {
-        const t = node.nodeValue.replace(/[\r\n]+/g, ' ');
+        let t = node.nodeValue.replace(/[\r\n]+/g, ' ');
+        if (inCell) t = t.replace(/\|/g, '/');
         if (t) cur.push({ text: t, bold: bold && !inHeading });
         return;
       }
@@ -101,7 +118,7 @@
       if (tag === 'BR') { flush(true); return; }
 
       const b = isBold(node, bold);
-      const block = BLOCK.has(tag);
+      const block = BLOCK.has(tag) && !(inCell && tag !== 'TR' && tag !== 'TABLE');
       let heading = inHeading;
       let pre = null;
 
@@ -118,10 +135,13 @@
           else pre = '- ';
         }
       }
-      if (tag === 'TD' || tag === 'TH') cur.push({ text: ' | ', bold: false });
+      const cellish = CELLISH.has(tag);
+      if (cellish) { cur.push({ text: ' | ', bold: false }); inCell++; }
+      else if (inCell && (tag === 'P' || tag === 'DIV')) cur.push({ text: ' ', bold: false });
 
       if (pre !== null) prefix = pre;
       node.childNodes.forEach(c => walk(c, b, heading));
+      if (cellish) inCell--;
 
       if (block) {
         flush(false);
